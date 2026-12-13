@@ -6,7 +6,27 @@ The accepted architecture remains the evaluation framework. All writable phases 
 
 Verified `main` at `1a58ed056c9fcfd7eadfc622528278e6ab3264f3`. The current host contract, this roadmap, and the isolated Rust pilot are merged. Each reviewed head passed the required `pr` check. GitHub requires zero approving reviews, so the Sol and Luiz approvals are recorded separately. [Host contract PR #6](https://github.com/LzHFerreira/Engineering_Brain/pull/6) · [Roadmap PR #5](https://github.com/LzHFerreira/Engineering_Brain/pull/5) · [Rust pilot PR #4](https://github.com/LzHFerreira/Engineering_Brain/pull/4)
 
-Phase 2's first slice is on a review branch. The Python reconciler passed all seven frozen cases and the local `fast` and `pr` gates. Both omission cases reported incomplete coverage despite equal partial digests. Git and worktree inventory capture, downstream evidence wiring, and full phase 2 qualification remain open before Rust integration. Sol can plan phase 3 in parallel. Any automation with protected effects depends on phase 3. [Coverage reconciliation commit](https://github.com/LzHFerreira/Engineering_Brain/commit/c59167778765704345e5824f99f89c8f3836c8aa)
+Phase 2's first slice is merged in PR #8. The Python reconciler passed all seven frozen cases and the local `fast` and `pr` gates. Both omission cases reported incomplete coverage despite equal partial digests. Git and worktree inventory capture, downstream evidence wiring, and full phase 2 qualification remain open before Rust integration. Sol can plan phase 3 in parallel. Any automation with protected effects depends on phase 3. [Coverage reconciliation commit](https://github.com/LzHFerreira/Engineering_Brain/commit/c59167778765704345e5824f99f89c8f3836c8aa)
+
+
+## Milestone progress
+
+Percentages count the equally weighted milestones listed within each phase. A milestone counts when merged or independently verified as stated. They are a progress snapshot, not an estimate of effort or time remaining. Phase 0 requires refresh whenever its inputs drift. The inventory decoder has passed local checks on a review branch and is excluded from completed counts until merged.
+
+| Phase | Completion | Milestones |
+|---|---:|---|
+| 0. Baseline | 100% (2/2) | Done: primary revision and tree verified; companion revision and tree verified. Refresh on drift. |
+| 1. Pilot behavior and verifier | 100% (2/2) | Done: C cases and controls frozen; independent normal and optimized pilot checks completed. |
+| 2. Coverage evidence | 25% (1/4) | Done: reconciler merged in PR #8. Pending: committed-tree inventory and content classification; index/worktree capture and failure handling; downstream evidence integration and end-to-end qualification. Decoder locally verified on branch `phase2-git-tree`. |
+| 3. Protected-effect boundary | 0% (0/3) | Pending: grant and permission design; inert least-privilege enforcement trial; denial, replay and independent state verification. |
+| 4. Host contract | 100% (2/2) | Done: current hosts and toolchain recorded in PR #6; clean-checkout recovery verified. |
+| 5. Rust pilot | 100% (2/2) | Done: isolated implementation and tests merged in PR #4; dual-profile checks and negative controls verified. |
+| 6. Rust integration | 0% (0/3) | Pending: consumer and compatibility decision; build, CI and contract design; authorized parallel parity verification and integration. |
+| 7. C retirement | 0% (0/3) | Pending: consumer and mechanism inventory; assurance and rollback disposition; authorized retirement and verification. |
+| 8. Companion-mediated effects | 0% (0/3) | Pending: coverage and runner prerequisites; independently enforced bounded effect; degradation and interruption verification. |
+| 9. Host cutover | 0% (0/3) | Pending: destination selection and contract; parallel verification and recovery rehearsal; authorized activation and rollback record. |
+
+Overall milestone completion is 33% (9/27), with equal weight per listed milestone. It is not a measure of engineering effort.
 
 ```mermaid
 flowchart LR
@@ -31,7 +51,7 @@ flowchart LR
 |---|---|---|
 | 0. Refresh baseline, primary verified | Refresh the primary and companion refs, existing contracts, active host and accepted direction before dependent work. | Record exact trees, current gate and approval observations, scope and unknowns. Refresh on drift. |
 | 1. Freeze behavior and verifier, complete for phase 5 | The five C cases, known-wrong controls, toolchain and independent roles were frozen for the pilot. The C reference cases passed in both profiles with assertions active. | Require the oracle to invoke the parser in both profiles. `-DNDEBUG` removes the legacy test assertions. Get a separate grant for any needed change to the C test oracle. |
-| 2. Clarify repo coverage, first slice awaiting PR review | The frozen scope defines the primary and companion revisions, candidate manifest, and how to treat tracked and untracked files, exclusions, unsupported artifacts and read failures. The first slice reconciles independently supplied inventories. | Qualify the Git and worktree inventory producer against addition, edit, removal, unsupported and failure fixtures. Surface incomplete coverage even when a partial digest is unchanged. Preserve sensitive exclusions and protocol semantics. Roll back or regenerate derived records. |
+| 2. Clarify repo coverage, first slice merged | The frozen scope defines the primary and companion revisions, candidate manifest, and how to treat tracked and untracked files, exclusions, unsupported artifacts and read failures. The first slice reconciles independently supplied inventories. | Qualify the Git and worktree inventory producer against addition, edit, removal, unsupported and failure fixtures. Surface incomplete coverage even when a partial digest is unchanged. Preserve sensitive exclusions and protocol semantics. Roll back or regenerate derived records. |
 | 3. Evaluate protected-effect boundary, planning after 0 | Sol must identify the grant issuer, command owner, exclusive permission boundary and one inert target before delegation. Keep delegated publishing outside the trial. | Deny absent, stale, malformed, mismatched and revoked approvals before the effect. Bind grants to the actor, operation, target and revision. Define replay handling, verify target state independently and withhold the capability if prevention is unproven. |
 | 4. Define host contract, current hosts recorded | `HOST.md` records the current hosts, toolchains, permissions, disposable outputs and clean-checkout recovery. | The current verifier supports phase 5. Selecting and verifying a destination remains a prerequisite for phase 9. |
 | 5. Safe Rust pilot, merged | Two additive files expose `key_len(&str) -> Option<usize>` and its independent test. Git and the candidate manifest identified the full patch. Luiz accepted the managed review sandbox as the protected verification runner for this pilot. | All five frozen cases passed and all three known-wrong variants failed on stable and nightly `rustc` in both profiles with `-D warnings`. The crate forbids unsafe code and has no third-party dependencies. C and its gates remain in place. Rust verification is local. |
