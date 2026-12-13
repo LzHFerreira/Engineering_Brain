@@ -9,10 +9,10 @@ cd "$(dirname "$0")/.."
 src=modules/kv/src
 uvx ruff@0.17.6 check modules
 uvx ruff@0.17.6 format --check modules
-uvx mypy@2.4.1 --strict "$src"
-uvx pyright@1.1.414 "$src"
+uvx mypy@2.4.1 --strict "$src" modules/repo_coverage/src
+uvx pyright@1.1.414 "$src" modules/repo_coverage/src
 uvx --with hypothesis==6.170.17 pytest@9.2.0 -q --strict-markers \
-  -o strict_xfail=true -o pythonpath="$src" modules/kv/tests
+  -o strict_xfail=true -o pythonpath="$src modules/repo_coverage/src" modules/kv/tests modules/repo_coverage/tests
 c=(modules/kvc/src/kv.c modules/kvc/src/kv.h modules/kvc/tests/test_kv.c)
 clang-format --dry-run -Werror "${c[@]}"
 san="-fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer"
