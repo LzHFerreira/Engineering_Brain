@@ -2,3 +2,4 @@
 - `reconcile(base, observed, reported, blockers) -> (complete, changes, gaps)`: pure, no I/O; `complete` is true only when `gaps` is empty.
 - Blocked paths are copied to `gaps` with no inferred change; missing or mismatched claims become gaps.
 - Manifest producer and downstream gate remain future work.
+- `decode_tree(raw, denied) -> (objects, blockers)`: pure, no I/O; parses NUL-terminated `git ls-tree -z` metadata into `mode:oid` objects, `unsupported` blockers, or a redacted `sensitive_exclusion` blocker.
