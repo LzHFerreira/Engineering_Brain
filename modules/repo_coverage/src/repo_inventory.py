@@ -1,6 +1,7 @@
 import re
 
 REC = re.compile(r"(?s)(100644|100755|120000|160000) (\w+) ([0-9a-f]{40})\t(.*)")
+IDX = re.compile(rb"(?<![^\x00])([0-7]+) ([0-9a-f]{40}) 0\t([^\x00]*)\x00")
 Result = tuple[dict[str, str], dict[str, str]]
 
 
@@ -22,3 +23,14 @@ def decode_tree(raw: bytes, denied: frozenset[str]) -> Result:
         else:
             objects[m[4]] = f"{m[1]}:{m[3]}"
     return objects, blockers
+
+
+def decode_index(raw: bytes, denied: frozenset[str]) -> Result:
+    def ls_tree(m: re.Match[bytes]) -> bytes:
+        kind = b"commit" if m[1] == b"160000" else b"blob"
+        return m[1] + b" " + kind + b" " + m[2] + b"\t" + m[3] + b"\x00"
+
+    out, n = IDX.subn(ls_tree, raw)
+    if n != raw.count(b"\x00"):
+        raise ValueError("invalid index record")
+    return decode_tree(out, denied)
