@@ -4,7 +4,7 @@ SUFFIXES = (".key", ".pem", ".p12", ".pfx")
 
 
 def sensitive_path(path: str) -> bool:
-    parts = path.split("/")
+    parts = path.lower().split("/")
     name = parts[-1]
-    hit = parts[0] in ROOTS or name in NAMES.split() or name.startswith(".env.")
-    return hit or name.lower().endswith(SUFFIXES)
+    hit = bool(ROOTS & set(parts)) or name in NAMES.split()
+    return hit or name.startswith(".env.") or name.endswith(SUFFIXES)

@@ -9,6 +9,11 @@ TRUE_PATHS = [
     "id_rsa",
     "folder/cert.PEM",
     "keys/token.p12",
+    "sub/.git/config",
+    "a/.codex/auth.json",
+    "nested/.aws/config",
+    ".ENV",
+    "ID_RSA",
 ]
 FALSE_PATHS = [
     "src/main.py",
