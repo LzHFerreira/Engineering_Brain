@@ -1,5 +1,7 @@
+import subprocess
+
 import pytest
-from repo_inventory import decode_tree
+from repo_inventory import decode_index, decode_tree
 
 OID = "a" * 40
 PATHS = ["LICENSE", "scripts/verify", "name\twith\ncontrols.rs", "binary.dat"]
@@ -22,3 +24,40 @@ def test_frozen_rows():
     for raw in [rec("f.py")[:-1], rec("same") * 2, rec("../outside")]:
         with pytest.raises(ValueError):
             decode_tree(raw, frozenset())
+
+
+ENTRIES = [("a", "100644"), ("r", "100755"), ("l", "120000"), ("s", "160000")]
+KIND = {"160000": "commit"}
+BAD = [f"100644 {OID} {s}\tf\x00".encode() for s in "123"]
+BAD += [b"100644 zz 0\tf\x00", f"100644 {OID} 0\tf".encode()]
+BAD += [f"100644 {OID}\t 0\tfile\x00".encode(), f"100644 blob {OID}\tpath\x00".encode()]
+
+
+def test_stage0_matches_tree():
+    raw = b"".join(f"{m} {OID} 0\t{p}\x00".encode() for p, m in ENTRIES)
+    tree = b"".join(rec(p, m, KIND.get(m, "blob")) for p, m in ENTRIES)
+    raw += f"100644 {OID} 0\tc\x00".encode()
+    tree += rec("c")
+    assert decode_index(raw, frozenset({"c"})) == decode_tree(tree, frozenset({"c"}))
+
+
+@pytest.mark.parametrize("raw", BAD)
+def test_unmerged_or_truncated_raises(raw):
+    with pytest.raises(ValueError):
+        decode_index(raw, frozenset())
+
+
+def test_real_repo_index_matches_head(tmp_path):
+    kw = {"cwd": tmp_path, "capture_output": True}
+
+    def git(*args):
+        return subprocess.run(["git", *args], check=True, **kw).stdout
+
+    git("init", "-q")
+    for n in ("a.txt", "r.sh"):
+        (tmp_path / n).write_text(n)
+    git("add", "-A")
+    git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "c")
+    index = decode_index(git("ls-files", "--stage", "-z"), frozenset())
+    tree = decode_tree(git("ls-tree", "-r", "-z", "HEAD"), frozenset())
+    assert index == tree
