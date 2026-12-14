@@ -1,3 +1,4 @@
+import os
 import subprocess
 
 import pytest
@@ -48,7 +49,9 @@ def test_unmerged_or_truncated_raises(raw):
 
 
 def test_real_repo_index_matches_head(tmp_path):
-    kw = {"cwd": tmp_path, "capture_output": True}
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    env |= {"GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_NOSYSTEM": "1"}
+    kw = {"cwd": tmp_path, "capture_output": True, "env": env}
 
     def git(*args):
         return subprocess.run(["git", *args], check=True, **kw).stdout
