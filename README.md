@@ -1,8 +1,10 @@
 # Engineering Brain
 
-**Status — Architecture proposal. Implementation and benchmark results are pending.**
+Engineering Brain is building a human-led engineering harness for evolving software. It connects product intent and architectural decisions to scoped implementation, independent verification, and release. The goal is to make systems easier to understand, change, and verify as they grow.
 
-Enable small local models to make and verify ordinary code changes as the repository grows. Design each task to fit within one cohesive module, its public contracts, immediate dependencies, and focused tests. The proposal is language-agnostic.
+**Models reason. Tools establish reality. Humans decide.** Engineers can work directly, pair with a model, or delegate bounded work to agents. Humans own architecture, scope, merge, and release decisions. Deterministic controls should block actions such as publishing or deploying unless the approval matches the action, target, and revision.
+
+**Current status.** This repository contains Python and C contract examples, an isolated Rust pilot, Git tree and index decoders, repository coverage reconciliation, and the [`scripts/verify`](scripts/verify) entry point used in CI. End-to-end execution and enforcement of approval before protected actions are roadmap work. [Evolution roadmap](ROADMAP.md)
 
 ## Architecture
 
@@ -14,29 +16,25 @@ Route cross-module calls through public interfaces. Enforce allowed dependency e
 
 | Document | Contents |
 | --- | --- |
-| `README.md` | Purpose, quick start, build and test commands, repository entry points |
-| `ARCHITECTURE.md` | Module ownership, dependency rules, and architectural invariants |
-| `AGENTS.md` | Short operating instructions, scope rules, contract locations, and required checks |
-| `TESTING.md` | Baseline gates, risk-triggered verification, and acceptance evidence |
+| [Evolution roadmap](ROADMAP.md) | Implementation progress, prerequisites, and verification milestones |
+| [Testing policy](TESTING.md) | Baseline gates, risk-triggered verification, and acceptance evidence |
+| [Host contract](HOST.md) | Toolchain, environment, and recovery requirements |
 | Module `CONTRACT.md` | Public interface, guarantees, assumptions, failures, side effects, ownership, dependencies, and invariants |
 
 Record consequential architectural decisions in ADRs. Keep intended architecture human-owned and check it against the code. Generate observed views from source or build metadata where practical.
-
-Each module contract also records its key behaviors, invariants, boundaries, and required verification. Root `AGENTS.md` points workers to `TESTING.md` and the affected contracts.
 
 - **Required — module architecture map.** Keep one global map in `ARCHITECTURE.md` showing module ownership and how the application wires modules together.
 - **Required — dependency graph.** Show allowed and observed edges. Automate checks for forbidden edges and cycles.
 - **Conditional — data-flow diagram.** Add one for important boundary crossings, multistage transformations, or security-sensitive data ownership.
 - **Conditional — state machine.** Add one for complex lifecycles, transactions, concurrency, or protocols. Tie transitions to tests where feasible.
 
-## Task context and local execution
+## Engineering workflow
 
-Assemble one package per task with the objective, acceptance criteria, module contract, relevant source, required interfaces, focused tests, verification obligations, and allowed change surface. For a 64K-capable model, start by benchmarking **8K–16K task-context tokens**, excluding tool overhead and reserved generation space. Retrieve additional evidence by exact symbol, module, test, or dependency. Split the task or report insufficient context when the relevant surface cannot be safely bounded.
+1. A **ContextPack** captures the minimum repository evidence needed to reason about the task, tied to the actual Git state. It records gaps and contradictions so they can be resolved before dependent work proceeds.
+2. An **ExecutionPacket** binds the approved objective, allowed changes, acceptance criteria, verification obligations, and stop conditions to the repository baseline.
+3. An **EvidencePack** records the actual diff, independent check results for the exact candidate revision, and unresolved risks for human review.
 
-1. Identify the responsible module and load its contract and relevant code.
-2. Specify expected behavior, permitted files, verification, and stop conditions.
-3. Use **OpenCode + Ollama** to implement within the permitted working area.
-4. Verify with the project-defined command, native build and static checks, focused tests, architecture checks, and review of the actual Git diff against scope. Return reproducible results for human adjudication.
+Stable module contracts and focused tests make this workflow practical. Retrieve additional evidence by symbol, interface, dependency, or test. Split the task or report insufficient context when the relevant surface cannot be safely bounded.
 
 ## Testing contract
 
@@ -48,17 +46,15 @@ Add verification according to risk. Public interfaces need contract and integrat
 
 Keep local iteration fast with focused tests and checks. Before accepting a change, run all baseline gates and risk-triggered integration checks. Require repository-wide regression and system checks before protected merge or release, with further checks for high-risk changes. Passing tests alone do not establish correct expectations. Coverage and mutation scores are diagnostic evidence, not acceptance targets.
 
-Codex may prepare and coordinate tasks. With hosted Codex, implementation runs locally and coordination uses a hosted model. A fully offline workflow depends on validating local task discovery and decomposition. Humans own consequential decisions and independently enforced protections govern consequential effects.
-
 ## Brownfield refactoring
 
-Map actual entry points, modules, dependencies, tests, and shared state. Find where ordinary changes spread across modules or rely on undocumented behavior. Pick one frequently changed, reasonably bounded module and define the contract its consumers rely on. Encapsulate dependencies and enforce the boundary while preserving external behavior. Try realistic local coding tasks and expand the refactor only where the results justify it.
+Map actual entry points, modules, dependencies, tests, and shared state. Find where ordinary changes spread across modules or rely on undocumented behavior. Pick one frequently changed, reasonably bounded module and define the contract its consumers rely on. Encapsulate dependencies and enforce the boundary while preserving external behavior. Try realistic coding tasks and expand the refactor only where the results justify it.
 
-## MVP and first benchmark
+## First benchmark
 
-Use a medium-sized existing codebase and one representative module. Create `ARCHITECTURE.md` with the global map, a short root `AGENTS.md`, `TESTING.md`, and one module `CONTRACT.md` with verification obligations. Generate the module dependency view with existing tooling. Run OpenCode + Ollama with compact task packages and the repository’s existing verification tools.
+The proposed benchmark tests whether compact context, clear contracts, and focused verification help a cheap model complete bounded work reliably. Use a medium-sized existing codebase and one representative module. Create `ARCHITECTURE.md` with the global map, a short root `AGENTS.md`, `TESTING.md`, and one module `CONTRACT.md` with verification obligations. Generate the module dependency view with existing tooling and run the repository’s verification tools.
 
-Benchmark **5–10 representative tasks** for the module before and after boundary improvements. Record:
+Benchmark **5–10 representative tasks** before and after boundary improvements. For a 64K-capable model, start with **8K–16K task-context tokens**, excluding tool overhead and reserved generation space. Record the following measures.
 
 | Metric | Initial target or evidence |
 | --- | --- |
