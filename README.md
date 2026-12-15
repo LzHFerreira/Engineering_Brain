@@ -54,16 +54,7 @@ Map actual entry points, modules, dependencies, tests, and shared state. Find wh
 
 The proposed benchmark tests whether compact context, clear contracts, and focused verification help a cheap model complete bounded work reliably. Use a medium-sized existing codebase and one representative module. Create `ARCHITECTURE.md` with the global map, a short root `AGENTS.md`, `TESTING.md`, and one module `CONTRACT.md` with verification obligations. Generate the module dependency view with existing tooling and run the repository’s verification tools.
 
-Benchmark **5–10 representative tasks** before and after boundary improvements. For a 64K-capable model, start with **8K–16K task-context tokens**, excluding tool overhead and reserved generation space. Record the following measures.
-
-| Metric | Initial target or evidence |
-| --- | --- |
-| Task-context tokens | Low and stable, using the initial budget above |
-| Modules touched | One for ordinary tasks, occasionally a few |
-| Dependencies inspected | Bounded and explicit, with unexpected dependencies recorded |
-| Task success and errors | Count successes verified by tests and diff review, and record errors |
-| Out-of-scope changes | Zero in accepted tasks |
-| Insufficient context | Record when it is detected and what evidence is missing |
+Success is checked by running it. The reader must match real git byte-for-byte on generated repos with random edits. The ledger must survive random process kills with no effect firing without a matching grant. The checker must find no violation in the correct protocol and print counterexample traces for deliberately buggy variants. Sessions: 1-3 object reader and snapshot capture; 4-5 grant ledger and crash tests; 6-8 model checker and its buggy variants.
 
 Use failures to distinguish limitations in task specification, model capability, navigation, and architecture before adding infrastructure.
 
