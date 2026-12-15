@@ -6,7 +6,16 @@ The accepted architecture remains the evaluation framework. All writable phases 
 
 Verified `main` at `1a58ed056c9fcfd7eadfc622528278e6ab3264f3`. The current host contract, this roadmap, and the isolated Rust pilot are merged. Each reviewed head passed the required `pr` check. GitHub requires zero approving reviews, so the Sol and Luiz approvals are recorded separately. [Host contract PR #6](https://github.com/LzHFerreira/Engineering_Brain/pull/6) · [Roadmap PR #5](https://github.com/LzHFerreira/Engineering_Brain/pull/5) · [Rust pilot PR #4](https://github.com/LzHFerreira/Engineering_Brain/pull/4)
 
-Phase 2's first slice is merged in PR #8. The Python reconciler passed all seven frozen cases and the local `fast` and `pr` gates. Both omission cases reported incomplete coverage despite equal partial digests. The committed-tree inventory decoder (PR #11) and sensitive-path classifier (PR #12) are merged; the classifier was reviewed by Claude, not Sol, at Luiz's direction. Index and worktree capture, downstream evidence wiring, and full phase 2 qualification remain open before Rust integration. Sol can plan phase 3 in parallel. Any automation with protected effects depends on phase 3. [Coverage reconciliation commit](https://github.com/LzHFerreira/Engineering_Brain/commit/c59167778765704345e5824f99f89c8f3836c8aa)
+Phase 2's first slice is merged in PR #8. The Python reconciler passed all seven frozen cases and the local `fast` and `pr` gates. Both omission cases reported incomplete coverage despite equal partial digests. The committed-tree inventory decoder (PR #11) and sensitive-path classifier (PR #12) are merged. Milestone 3 is in progress: the stage-0 index decoder `decode_index` merged in PR #14, and the root-confined worktree entry reader `entry_token` lands in PR #16. Since 2026-12-14 Luiz has assigned Sol's planning and review role for this repository to Claude; PRs #12, #14 and #16 were reviewed that way, not by Sol. The remaining phase 2 slices are listed below. Rust integration waits for phase 2. Sol can plan phase 3 in parallel. Any automation with protected effects depends on phase 3. [Coverage reconciliation commit](https://github.com/LzHFerreira/Engineering_Brain/commit/c59167778765704345e5824f99f89c8f3836c8aa)
+
+Remaining phase 2 slices, in order. Each slice gets its own frozen packet, separate RED, implementation and validation agents, and a draft PR. The frozen policy is `engineering-brain-primary-source-coverage-v1` (policy SHA-256 `3ab56735…f4c72bd`); its rules are quoted in each packet.
+
+1. **S2b, worktree walk.** Enumerate the root without following links. Prune reserved and sensitive paths before any read; a tracked or staged sensitive path yields the redacted `""` blocker. Skip untracked generated paths (`.*_cache`, `.hypothesis`, `__pycache__`, `build`) but keep tracked ones. Mark nested repositories `unsupported`. Call `entry_token` per file. Also hash files in chunks so large files are not read whole (PR #16 review).
+2. **S3, comparable content tokens.** Read base and index blob bytes with `git cat-file` (no filters) to produce `mode:sha256` tokens comparable with the worktree.
+3. **S4, capture driver.** Run Git; require `HEAD` to equal the base at start and end; reject intent-to-add entries using `git status --porcelain=v2` (PR #14 review); take the mode from the index when `core.fileMode=false` (PR #16 review); compare before and after inventories; fail closed on errors; reconcile base to index and index to worktree.
+4. **S5, qualification.** End-to-end fixtures for addition, edit, removal, staged-only, unsupported and failure cases. Update this roadmap. This closes milestones 3 and 4.
+
+Slice sizing: the 50-line budget was exceeded with Luiz's approval for PRs #14 (57 lines) and #16 (139 lines); tests run about 1.5 times the source, so size packets accordingly.
 
 
 ## Milestone progress
@@ -17,7 +26,7 @@ Percentages count the equally weighted milestones listed within each phase. A mi
 |---|---:|---|
 | 0. Baseline | 100% (2/2) | Done: primary revision and tree verified; companion revision and tree verified. Refresh on drift. |
 | 1. Pilot behavior and verifier | 100% (2/2) | Done: C cases and controls frozen; independent normal and optimized pilot checks completed. |
-| 2. Coverage evidence | 50% (2/4) | Done: reconciler merged in PR #8; committed-tree inventory and content classification merged in PRs #11 and #12. Pending: index/worktree capture and failure handling; downstream evidence integration and end-to-end qualification. |
+| 2. Coverage evidence | 50% (2/4) | Done: reconciler merged in PR #8; committed-tree inventory and content classification merged in PRs #11 and #12. In progress: index/worktree capture (index decoder PR #14, worktree entry reader PR #16; walk, content tokens and capture driver remain) and failure handling; downstream evidence integration and end-to-end qualification. |
 | 3. Protected-effect boundary | 0% (0/3) | Pending: grant and permission design; inert least-privilege enforcement trial; denial, replay and independent state verification. |
 | 4. Host contract | 100% (2/2) | Done: current hosts and toolchain recorded in PR #6; clean-checkout recovery verified. |
 | 5. Rust pilot | 100% (2/2) | Done: isolated implementation and tests merged in PR #4; dual-profile checks and negative controls verified. |
